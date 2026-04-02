@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Font Saver</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <div class="app">
+
+    <header class="header">
+      <div class="header__brand">
+        <div class="header__logo">Ff</div>
+        <span class="header__title">Font Saver</span>
+      </div>
+      <button class="header__settings" id="settingsBtn" title="Open settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Not configured -->
+    <div id="stateSetup" class="state hidden">
+      <div class="state__icon">🔑</div>
+      <h2 class="state__heading">Connect Notion</h2>
+      <p class="state__body">Add your API key and database ID to start saving.</p>
+      <button class="btn btn--primary" id="openSettingsBtn">Configure</button>
+    </div>
+
+    <!-- Saving (auto-starts) -->
+    <div id="stateSaving" class="state hidden">
+      <div class="spinner"></div>
+      <p class="state__hint">Saving to Notion…</p>
+    </div>
+
+    <!-- Success -->
+    <div id="stateSuccess" class="state hidden">
+      <div class="state__icon">✅</div>
+      <p class="state__body" id="successDetails"></p>
+      <a class="btn btn--secondary" id="viewNotionBtn" target="_blank" rel="noopener">Open in Notion ↗</a>
+    </div>
+
+    <!-- Error -->
+    <div id="stateError" class="state hidden">
+      <div class="state__icon">⚠️</div>
+      <p class="state__body state__body--error" id="errorMsg"></p>
+      <button class="btn btn--primary" id="retryBtn">Retry</button>
+    </div>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Font Saver — Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+
+  <div class="page">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__logo">Ff</div>
+        <div>
+          <div class="sidebar__name">Font Saver</div>
+          <div class="sidebar__version">v1.0.0</div>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <a class="nav-item nav-item--active" href="#notion">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Notion
+        </a>
+        <a class="nav-item" href="#help">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          How to set up
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main content -->
+    <main class="content">
+
+      <!-- ── Notion config ─────────────────────────────── -->
+      <section class="section" id="notion">
+        <h1 class="section__title">Notion Connection</h1>
+        <p class="section__desc">Connect Font Saver to your Notion workspace so fonts you find get saved automatically.</p>
+
+        <div class="card">
+
+          <div class="field">
+            <label class="field__label" for="apiKey">
+              Notion Integration Token
+              <span class="field__required">*</span>
+            </label>
+            <div class="field__input-wrap">
+              <input
+                class="field__input"
+                type="password"
+                id="apiKey"
+                placeholder="secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button class="field__toggle" id="toggleApiKey" title="Show / hide">
+                <svg class="eye-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+            <p class="field__hint">
+              Get yours at <a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener">notion.so/my-integrations</a>
+            </p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="databaseId">
+              Database ID
+              <span class="field__required">*</span>
+            </label>
+            <input
+              class="field__input"
+              type="text"
+              id="databaseId"
+              placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <p class="field__hint">
+              Copy from your Notion database URL: notion.so/…/<strong>DATABASE_ID</strong>?v=…
+            </p>
+          </div>
+
+          <!-- Connection status -->
+          <div class="status-row" id="statusRow">
+            <div class="status status--idle" id="statusBadge">
+              <span class="status__dot"></span>
+              <span id="statusText">Not tested</span>
+            </div>
+            <button class="btn btn--ghost" id="testBtn">Test connection</button>
+          </div>
+
+          <div class="card__actions">
+            <button class="btn btn--primary" id="saveBtn">Save settings</button>
+            <span class="save-feedback hidden" id="saveFeedback">✓ Saved</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── How to set up ─────────────────────────────── -->
+      <section class="section" id="help">
+        <h2 class="section__title">How to set up</h2>
+        <p class="section__desc">Three steps to connect Font Saver to Notion.</p>
+
+        <div class="steps">
+
+          <div class="step">
+            <div class="step__num">1</div>
+            <div class="step__body">
+              <h3 class="step__title">Create a Notion Integration</h3>
+              <p class="step__text">
+                Go to <a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener">notion.so/my-integrations</a>,
+                click <strong>+ New integration</strong>, give it a name like "Font Saver", and copy the <strong>Internal Integration Token</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step__num">2</div>
+            <div class="step__body">
+              <h3 class="step__title">Create or choose a Notion Database</h3>
+              <p class="step__text">
+                Create a new database page in Notion (a full-page table works well). Open it and share it with your integration:
+                click <strong>⋯ → Connections → Add connection → [your integration]</strong>.
+              </p>
+              <p class="step__text" style="margin-top:6px">
+                Copy the database ID from the URL — it's the 32-character string between the last <code>/</code> and <code>?v=</code>.
+              </p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step__num">3</div>
+            <div class="step__body">
+              <h3 class="step__title">Optional: add extra database columns</h3>
+              <p class="step__text">
+                Font Saver auto-fills these properties if they exist in your database:
+              </p>
+              <table class="props-table">
+                <thead>
+                  <tr><th>Property name</th><th>Type</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>URL</code></td><td>URL</td></tr>
+                  <tr><td><code>Fonts</code></td><td>Multi-select</td></tr>
+                  <tr><td><code>Source</code></td><td>Text</td></tr>
+                  <tr><td><code>Date Added</code></td><td>Date</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
