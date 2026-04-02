@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Font Saver",
+  "name": "Font Nerd",
   "version": "1.0.0",
   "description": "Save font discoveries to your Notion database with one click — captures font names, images, and source links.",
   "permissions": [
@@ -12,9 +12,21 @@
   "host_permissions": [
     "https://api.notion.com/*"
   ],
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Save Font to Notion"
+    "default_title": "Save Font to Notion",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
   },
   "content_scripts": [
     {

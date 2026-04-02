@@ -1,55 +1,7 @@
 /**
- * Font Saver - Background Service Worker
+ * Font Nerd - Background Service Worker
  * Handles screenshot capture, Notion file uploads, and page creation.
  */
-
-// ─── Icon generation ──────────────────────────────────────────────────────────
-
-function createIconImageData(size) {
-  const canvas = new OffscreenCanvas(size, size);
-  const ctx = canvas.getContext('2d');
-  const r = size * 0.18;
-
-  const grad = ctx.createLinearGradient(0, 0, size, size);
-  grad.addColorStop(0, '#7C3AED');
-  grad.addColorStop(1, '#4338CA');
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.moveTo(r, 0);
-  ctx.lineTo(size - r, 0);
-  ctx.quadraticCurveTo(size, 0, size, r);
-  ctx.lineTo(size, size - r);
-  ctx.quadraticCurveTo(size, size, size - r, size);
-  ctx.lineTo(r, size);
-  ctx.quadraticCurveTo(0, size, 0, size - r);
-  ctx.lineTo(0, r);
-  ctx.quadraticCurveTo(0, 0, r, 0);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = 'white';
-  ctx.font = `bold ${Math.floor(size * 0.42)}px Arial`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('Ff', size / 2, size / 2 + size * 0.03);
-
-  return ctx.getImageData(0, 0, size, size);
-}
-
-chrome.runtime.onInstalled.addListener(() => {
-  try {
-    chrome.action.setIcon({
-      imageData: {
-        16: createIconImageData(16),
-        32: createIconImageData(32),
-        48: createIconImageData(48),
-        128: createIconImageData(128)
-      }
-    });
-  } catch (e) {
-    console.warn('Font Saver: Could not set icon.', e);
-  }
-});
 
 // ─── Message handler ──────────────────────────────────────────────────────────
 
