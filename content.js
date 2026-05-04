@@ -5,10 +5,10 @@
  */
 
 // Guard — reinitialises whenever the version changes (bumped on every deploy)
-if (window.__fontSaverLoaded === 'v10') {
+if (window.__fontSaverLoaded === 'v11') {
   // Same version already running — nothing to do
 } else {
-  window.__fontSaverLoaded = 'v10';
+  window.__fontSaverLoaded = 'v11';
 
 // ─── System / web-safe fonts to exclude from CSS detection ───────────────────
 
@@ -107,94 +107,98 @@ function extractFontInfo() {
   return info;
 }
 
-// ─── CSS Font Detection (works on any website) ────────────────────────────────
-// Uses document.fonts (FontFaceSet API) as the primary method — the same
-// technique Font Ninja uses. This reads ALL webfonts loaded by the page
-// regardless of which elements use them or when they loaded.
+// ─── CSS Font Detection ───────────────────────────────────────────────────────
+// Font Ninja-style: only report fonts ACTUALLY RENDERED on the page.
+// 1. Sample key elements via getComputedStyle → build set of used font keys.
+// 2. Cross-reference document.fonts → clean names, skip unrendered fonts.
+// 3. getComputedStyle-only fallback if document.fonts is empty.
 
 function detectFontsFromCSS() {
-  const byFamily = new Map(); // base family name → display name
+  const byFamily = new Map(); // normKey → display name
 
-  // ── Method 1: document.fonts API (most reliable) ──────────────────────────
+  const KEY_SELECTORS = 'h1,h2,h3,h4,h5,h6,p,a,li,button,span,nav,header,footer,blockquote,label,figcaption';
+  const keyEls = Array.from(document.querySelectorAll(KEY_SELECTORS));
+
+  // ── Step 1: which font families are actually rendered? ────────────────────
+  const usedKeys = new Set();
+  for (const el of keyEls) {
+    try {
+      const ff = window.getComputedStyle(el).fontFamily;
+      if (!ff) continue;
+      const first = ff.split(',')[0].trim().replace(/^["']|["']$/g, '');
+      usedKeys.add(normKey(stripWeightStyle(first)));
+    } catch (_) {}
+  }
+
+  // ── Step 2: document.fonts → keep only used & clean families ─────────────
   if (document.fonts && document.fonts.size > 0) {
     document.fonts.forEach(face => {
-      const raw = face.family.replace(/^["']|["']$/g, '').trim();
+      const raw  = face.family.replace(/^["']|["']$/g, '').trim();
       const base = stripWeightStyle(raw);
-      const lower = base.toLowerCase();
+      const nk   = normKey(base);
 
-      // Normalise key: remove spaces & hyphens so "Editorial New" and "editorialnew"
-      // deduplicate against each other; keep whichever has spaces (looks nicer).
-      const normKey = lower.replace(/[\s\-]+/g, '');
-
-      if (
-        base.length > 1 &&
-        base.length < 80 &&
-        !SYSTEM_FONTS.has(lower) &&
-        !/^\d/.test(base) &&
-        !lower.startsWith('fontsninja') &&   // Font Ninja extension
-        !lower.startsWith('fonts ninja') &&
-        !/(?:^|\s|-)icons?$/.test(lower) &&  // icon fonts (webflow-icons, etc.)
-        !/^(?:icomoon|fontawesome|font.awesome|material.icon|feather|bootstrap.icon|remixicon|lineicon|phosphor)/i.test(base)
-      ) {
-        if (!byFamily.has(normKey)) {
-          byFamily.set(normKey, base);
-        } else {
-          // Prefer the version that has spaces (e.g. "Editorial New" over "editorialnew")
-          const existing = byFamily.get(normKey);
-          if (base.includes(' ') && !existing.includes(' ')) {
-            byFamily.set(normKey, base);
-          }
-        }
-      }
+      if (!goodFont(base) || !usedKeys.has(nk)) return;
+      addToMap(byFamily, nk, base);
     });
   }
 
-  // ── Method 2: getComputedStyle fallback (if no webfonts found above) ──────
+  // ── Step 3: getComputedStyle fallback ─────────────────────────────────────
   if (byFamily.size === 0) {
-    const elements = document.querySelectorAll(
-      'h1,h2,h3,h4,h5,h6,p,span,a,li,button,nav,header,footer,blockquote,label,figcaption,[class],[id]'
-    );
-
-    for (const el of elements) {
+    for (const el of keyEls) {
       try {
-        const fontFamily = window.getComputedStyle(el).fontFamily;
-        if (!fontFamily) continue;
-
-        for (const part of fontFamily.split(',')) {
-          const clean = part.trim().replace(/^["']|["']$/g, '').trim();
-          const base  = stripWeightStyle(clean);
-          const lower = base.toLowerCase();
-
-          const normKey = lower.replace(/[\s\-]+/g, '');
-          const isIcon = /(?:^|\s|-)icons?$/.test(lower);
-          if (base.length > 1 && base.length < 80 && !SYSTEM_FONTS.has(lower) && !/^\d/.test(base) && !isIcon) {
-            if (!byFamily.has(normKey)) {
-              byFamily.set(normKey, base);
-            } else if (base.includes(' ') && !byFamily.get(normKey).includes(' ')) {
-              byFamily.set(normKey, base);
-            }
-            break;
-          }
+        const ff = window.getComputedStyle(el).fontFamily;
+        if (!ff) continue;
+        for (const part of ff.split(',')) {
+          const base = stripWeightStyle(part.trim().replace(/^["']|["']$/g, ''));
+          const nk   = normKey(base);
+          if (goodFont(base)) { addToMap(byFamily, nk, base); break; }
         }
       } catch (_) {}
-
-      if (byFamily.size >= 15) break;
+      if (byFamily.size >= 10) break;
     }
   }
 
   return [...byFamily.values()];
 }
 
-// Strip weight/style/hash suffixes from font names.
-// Handles both space-separated ("GT Walsheim Bold" → "GT Walsheim")
-// and underscore-encoded variants ("simeiz_light_normal_u2ltz" → "simeiz")
+// Normalise for deduplication — strips spaces, hyphens, parens.
+// "Editorial New" → "editorialnew"  |  "Geist (Beta)" → "geistbeta"
+function normKey(name) {
+  return name.toLowerCase().replace(/[\s\-\(\)]+/g, '');
+}
+
+// Add to map, preferring the spaced/longer display name.
+function addToMap(map, nk, base) {
+  if (!map.has(nk)) { map.set(nk, base); return; }
+  if (base.includes(' ') && !map.get(nk).includes(' ')) map.set(nk, base);
+}
+
+// Returns true if this is a real design font worth reporting.
+function goodFont(base) {
+  const lower = base.toLowerCase();
+  if (base.length < 2 || base.length > 80) return false;
+  if (/^\d/.test(base)) return false;
+  if (SYSTEM_FONTS.has(lower)) return false;
+  if (lower.includes('placeholder')) return false;     // FOUT placeholders
+  if (lower.startsWith('fontsninja')) return false;    // Font Ninja extension
+  if (lower.startsWith('fonts ninja')) return false;
+  if (/(?:^|\s|-)icons?$/.test(lower)) return false;  // icon fonts
+  if (/^(?:icomoon|fontawesome|font.awesome|material.icon|feather|bootstrap.icon|remixicon|lineicon|phosphor)/i.test(base)) return false;
+  return true;
+}
+
+// Strip weight / style / size suffixes from font names.
+// "Newsreader 16pt 16pt Regular Italic" → "Newsreader"
+// "simeiz_light_normal_u2ltz"           → "simeiz"
 function stripWeightStyle(name) {
   const stripped = name
-    // Underscore-encoded internal names: fontname_weight_style_hash
+    // Underscore-encoded: fontname_weight_style_hash
     .replace(/_(?:thin|extralight|ultralight|light|regular|medium|semibold|demi|bold|extrabold|black|heavy)_(?:normal|italic|oblique)_[a-z0-9]+$/i, '')
-    // Trailing underscore-only weight/style (e.g. "simeiz_light")
+    // Trailing underscore weight/style
     .replace(/_(?:thin|extralight|ultralight|light|regular|medium|semibold|demi|bold|extrabold|black|heavy|normal|italic|oblique)$/i, '')
-    // Space-separated weight/style at end
+    // Trailing "16pt 16pt" or "12pt" size tokens
+    .replace(/(\s+\d+pt)+\s*$/i, '')
+    // Trailing weight/style words (space-separated)
     .replace(/\s+(?:regular|bold|italic|oblique|light|medium|thin|black|heavy|roman|book|demi|semibold|extrabold|ultralight|extralight)\s*$/i, '')
     .trim();
   return stripped.length > 1 ? stripped : name;
